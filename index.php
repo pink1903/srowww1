@@ -1,6 +1,5 @@
 <?php
 require_once __DIR__ . '/includes/home_content.php';
-require_once __DIR__ . '/includes/lucky_wheel_helper.php';
 
 // Load content from database
 $sliders = HomeContent::getSliders();
@@ -12,9 +11,6 @@ $newsAll = HomeContent::getNews();
 $newsHot = HomeContent::getNews('Tin Nóng');
 $newsEvent = HomeContent::getNews('Sự Kiện');
 $newsUpdate = HomeContent::getNews('Cập Nhật');
-
-// Load lucky wheel rare wins (server-side)
-$rareWins = getRecentRareWins(20);
 
 // Server info is just plain text, no parsing needed
 ?>
@@ -42,6 +38,14 @@ $rareWins = getRecentRareWins(20);
             max-width: 1200px;
             margin: 0 auto;
             padding: 0 20px;
+        }
+
+        /* Logo trung tâm phóng to gấp 3 (150px -> 450px), canh giữa ngang & dọc ngay hàng menu. */
+        .navbar .logo-top {
+            width: 450px;
+            left: 50%;
+            top: 41px;
+            transform: translate(-50%, -50%);
         }
 
         .job-menu-item {
@@ -100,6 +104,111 @@ $rareWins = getRecentRareWins(20);
         .btn-auth i {
             font-size: 12px;
         }
+
+        /* Menu desktop: 2 nhóm (trái: nav, phải: auth), mỗi nhóm flex:1 dãn đều lấp khoảng trống,
+           chừa một khoảng giữa đủ cho logo */
+        @media only screen and (min-width: 1200px) {
+            .navbar .navbar-content.vi { left: 0; }
+            /* Mở rộng khổ header (>1200px) để các mục menu dãn ra 2 bên mà KHÔNG cần thu hẹp khe giữa cho logo.
+               Tăng/giảm max-width để các mục cách nhau xa/gần hơn. */
+            .navbar .container {
+                max-width: 1600px;
+                padding-left: 40px;
+                padding-right: 40px;
+            }
+            .navbar .navbar-content {
+                position: relative;
+                float: none;
+                width: 100%;
+                max-width: none;
+                display: flex;
+                align-items: center;
+                /* khoảng giữa chừa cho logo (logo rộng 450px) — tăng/giảm số này để nới/thu khe giữa */
+                column-gap: 470px;
+            }
+            .navbar .navbar-content ul#menu,
+            .navbar .navbar-content ul.menu-auth {
+                float: none;
+                flex: 1;
+                display: flex;
+                flex-wrap: nowrap;
+                align-items: center;
+                justify-content: space-between;
+                white-space: nowrap;
+                margin: 0;
+                padding: 0;
+            }
+            .navbar .navbar-content ul#menu li,
+            .navbar .navbar-content ul.menu-auth li {
+                float: none;
+                margin: 0 9px;
+                white-space: nowrap;
+            }
+            .navbar .navbar-content ul#menu a,
+            .navbar .navbar-content ul.menu-auth a { font-size: 14px; }
+
+            /* Huỷ khe 120px ở giữa của layout cũ — giờ logo nằm trong khoảng trống do space-between tạo ra */
+            .navbar .navbar-content ul#menu li:nth-child(3) { margin-right: 9px; }
+            .navbar .navbar-content ul#menu li:nth-child(4) { margin-left: 9px; }
+        }
+
+        /* Login / Register / Download items inside the top menu */
+        .menu-auth {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .menu-auth-item {
+            margin: 0 7px;
+        }
+
+        .menu-auth-item:before,
+        .menu-auth-item:after {
+            display: none !important;
+        }
+
+        .menu-auth-item a {
+            display: inline-flex;
+            align-items: center;
+            padding: 5px 14px;
+            border-radius: 18px;
+            line-height: 1.2;
+            font-size: 14px !important;
+            font-weight: 700;
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+        }
+
+        .menu-auth-item a.menu-login {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.35);
+        }
+
+        .menu-auth-item a.menu-login:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: translateY(-2px);
+        }
+
+        .menu-auth-item a.menu-register {
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            color: #000;
+        }
+
+        .menu-auth-item a.menu-register:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.4);
+        }
+
+        .menu-auth-item a.menu-download {
+            background: linear-gradient(135deg, #ff8a00 0%, #ff5e00 100%);
+            color: #fff;
+        }
+
+        .menu-auth-item a.menu-download:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(255, 94, 0, 0.45);
+        }
         .slide-new-info-new-home{
             width: 100% !important;
         }
@@ -124,11 +233,16 @@ $rareWins = getRecentRareWins(20);
             gap: 20px;
             align-items: flex-start;
             position: relative;
-            margin-bottom: 30px;
+            margin-bottom: 10px;
             width: 100%;
             max-width: 100%;
             box-sizing: border-box;
             margin-top:80px;
+        }
+
+        /* Kéo mục "Sự Kiện Trong Tuần" lên, thu hẹp khoảng trống sau khi bỏ ticker vòng quay */
+        #news.new-home {
+            margin-top: 20px;
         }
         
         .leaderboard-section-left {
@@ -188,76 +302,31 @@ $rareWins = getRecentRareWins(20);
         .home-leaderboard-title i {
             color: #ffd700;
         }
-        
-        .home-leaderboard-list {
-            display: grid;
-            gap: 10px;
+
+        /* Thông Tin Máy Chủ: nếu nội dung quá dài thì cuộn dọc, tiêu đề giữ cố định phía trên.
+           Đổi max-height để chỉnh chiều cao tối đa trước khi hiện thanh cuộn. */
+        .home-server-info {
+            max-height: 360px;
+            overflow-y: auto;
+            overflow-x: hidden;
+            scrollbar-width: thin;                              /* Firefox */
+            scrollbar-color: #FFD700 rgba(0, 0, 0, 0.3);
         }
-        
-        .home-leaderboard-item {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 10px 15px;
-            background: rgba(30, 35, 60, 0.6);
+        .home-server-info::-webkit-scrollbar {                  /* Chrome/Safari/Edge */
+            width: 8px;
+        }
+        .home-server-info::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.3);
             border-radius: 8px;
-            border-left: 3px solid transparent;
-            transition: all 0.3s;
         }
-        
-        .home-leaderboard-item:hover {
-            background: rgba(30, 35, 60, 0.8);
-            transform: translateX(5px);
+        .home-server-info::-webkit-scrollbar-thumb {
+            background: #FFD700;
+            border-radius: 8px;
         }
-        
-        .home-leaderboard-item.rank-1 {
-            border-left-color: #ffd700;
-            background: linear-gradient(90deg, rgba(255, 215, 0, 0.2), rgba(30, 35, 60, 0.6));
+        .home-server-info::-webkit-scrollbar-thumb:hover {
+            background: #ffe34d;
         }
-        
-        .home-leaderboard-item.rank-2 {
-            border-left-color: #c0c0c0;
-            background: linear-gradient(90deg, rgba(192, 192, 192, 0.2), rgba(30, 35, 60, 0.6));
-        }
-        
-        .home-leaderboard-item.rank-3 {
-            border-left-color: #cd7f32;
-            background: linear-gradient(90deg, rgba(205, 127, 50, 0.2), rgba(30, 35, 60, 0.6));
-        }
-        
-        .home-leaderboard-rank {
-            font-size: 14px;
-            font-weight: bold;
-            color: #FFB74D;
-            min-width: 40px;
-            text-align: center;
-        }
-        
-        .home-leaderboard-username {
-            flex: 1;
-            color: #87ceeb;
-            font-weight: 500;
-            margin-left: 10px;
-            font-size: 13px;
-        }
-        
-        .home-leaderboard-spins {
-            color: #ffd700;
-            font-weight: bold;
-            font-size: 14px;
-            min-width: 70px;
-            text-align: right;
-        }
-        
-        .home-leaderboard-season {
-            margin-top: 10px;
-            padding-top: 10px;
-            border-top: 1px solid rgba(232, 192, 136, 0.3);
-            color: #87ceeb;
-            font-size: 0.85rem;
-            text-align: center;
-        }
-        
+
         @media (max-width: 992px) {
             .leaderboard-slider-container {
                 flex-direction: column;
@@ -277,149 +346,16 @@ $rareWins = getRecentRareWins(20);
             .home-leaderboard-box {
                 padding: 15px;
             }
-            
+
             .home-leaderboard-title {
                 font-size: 16px;
             }
-            
-            .home-leaderboard-item {
-                padding: 8px 12px;
-                font-size: 12px;
-            }
-            
-            .home-leaderboard-username {
-                font-size: 12px;
-            }
-            
-            .home-leaderboard-spins {
-                font-size: 12px;
+
+            .home-server-info {
+                max-height: 240px;
             }
         }
         
-        /* Lucky Wheel Ticker Styles */
-        .lucky-wheel-ticker {
-            background: linear-gradient(135deg, rgba(10, 10, 20, 0.95) 0%, rgba(15, 20, 40, 0.95) 100%);
-            border: 6px solid #FFD700;
-            overflow: hidden;
-            position: relative;
-            box-shadow: 0 2px 15px rgba(255, 215, 0, 0.3);
-        }
-        
-        .ticker-container {
-            display: flex;
-            align-items: center;
-            max-width: 1400px;
-            margin: 0 auto;
-        }
-        
-        .ticker-label {
-            color: #FFD54F;
-            font-weight: bold;
-            font-size: 16px;
-            margin-right: 20px;
-            white-space: nowrap;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex-shrink: 0;
-            padding: 8px 16px;
-            background: rgba(255, 215, 0, 0.15);
-            border-radius: 4px;
-            box-shadow: 0 0 10px rgba(255, 215, 0, 0.4);
-        }
-        
-        .ticker-label i {
-            color: #ffd700;
-            animation: pulse 2s infinite;
-        }
-        
-        @keyframes pulse {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.5; }
-        }
-        
-        .ticker-content {
-            flex: 1;
-            overflow: hidden;
-            position: relative;
-            height: 30px;
-        }
-        
-        .ticker-scroll {
-            display: flex;
-            align-items: center;
-            gap: 40px;
-            white-space: nowrap;
-            animation: scroll 30s linear infinite;
-        }
-        
-        .ticker-scroll:hover {
-            animation-play-state: paused;
-        }
-        
-        @keyframes scroll {
-            0% {
-                transform: translateX(100%);
-            }
-            100% {
-                transform: translateX(-100%);
-            }
-        }
-        
-        .ticker-item {
-            display: inline-block;
-            color: #87ceeb;
-            font-size: 15px;
-            padding: 5px 15px;
-            background: rgba(232, 192, 136, 0.1);
-            border-radius: 15px;
-            border: 1px solid rgba(232, 192, 136, 0.3);
-            white-space: nowrap;
-        }
-        
-        .ticker-item .username {
-            color: #ffd700;
-            font-weight: bold;
-        }
-        
-        .ticker-item .item-name {
-            color: #ff6b6b;
-            font-weight: bold;
-        }
-        
-        .ticker-item .separator {
-            color: #87ceeb;
-            margin: 0 8px;
-        }
-        
-        .ticker-item .time-ago {
-            color: rgba(135, 206, 235, 0.7);
-            font-size: 13px;
-            margin-left: 8px;
-            font-style: italic;
-        }
-        
-        @media (max-width: 768px) {
-            .ticker-container {
-                flex-direction: column;
-                gap: 10px;
-            }
-            
-            .ticker-label {
-                margin-right: 0;
-                font-size: 14px;
-                padding: 6px 12px;
-            }
-            
-            .ticker-item {
-                font-size: 13px;
-                padding: 4px 12px;
-            }
-            
-            .ticker-scroll {
-                animation: scroll 240s linear infinite;
-            }
-        }
     </style>
     
     <script type="text/javascript" src="assets/js/jquery-1.11.2.min.js"></script>
@@ -449,14 +385,6 @@ $rareWins = getRecentRareWins(20);
                 </div>
                 
                 <div class="right-nav">
-                    <div class="auth-links hidden-1200">
-                        <a href="login.php" class="btn-auth btn-login">
-                            <i class="fas fa-sign-in-alt"></i> Đăng Nhập
-                        </a>
-                        <a href="register.php" class="btn-auth btn-register">
-                            <i class="fas fa-user-plus"></i> Đăng Ký
-                        </a>
-                    </div>
                     <div class="link-head-setting hidden-1200">
                         <div class="link-hs icon-fp d-flex a-center j-center link-show-com-pc link-show-com-mb t-center p-relative">
                             <img src="assets/images/icons/com.png" alt="">
@@ -484,9 +412,13 @@ $rareWins = getRecentRareWins(20);
                     <ul id="menu">
                         <li class=""><a href="index.php" class="a100 home-page">Trang Chủ</a></li>
                         <li class=""><a href="#tin-tuc" class="a100">Tin Tức</a></li>
-                        <li class=""><a href="#social-links" class="a100">Facebook - Nhóm FB - Zalo</a></li>
+                        <li class=""><a href="#social-links" class="a100">MXH</a></li>
                         <li class=""><a href="#hoat-dong" class="a100">Hoạt Động</a></li>
-                        <li class=""><a href="payment.php" class="a100">MUA SILK</a></li>
+                    </ul>
+                    <ul id="menu-auth" class="menu-auth">
+                        <li class="menu-auth-item"><a href="login.php" class="a100 menu-login">Đăng Nhập</a></li>
+                        <li class="menu-auth-item"><a href="register.php" class="a100 menu-register">Đăng Ký</a></li>
+                        <li class="menu-auth-item"><a href="download.php" class="a100 menu-download">Tải Game</a></li>
                     </ul>
                 </div>
             </div>
@@ -502,16 +434,22 @@ $rareWins = getRecentRareWins(20);
 
         <!-- Combined Section: BẢNG XẾP HẠNG (Trái) và SLIDER (Phải) -->
         <div class="leaderboard-slider-container m-auto">
-            <!-- Bảng Xếp Hạng - Bên Trái -->
+            <!-- Thông Tin Máy Chủ - Bên Trái -->
             <div class="leaderboard-section-left">
                 <div class="home-leaderboard-box">
                     <h3 class="home-leaderboard-title">
-                        <i class="fas fa-trophy"></i> Bảng Xếp Hạng Vòng Quay
+                        <i class="fas fa-server"></i> Thông Tin Máy Chủ
                     </h3>
-                    <div id="homeLeaderboardContent">
-                        <div style="text-align: center; padding: 20px; color: #87ceeb;">
-                            <i class="fas fa-spinner fa-spin"></i> Đang tải...
+                    <div class="home-server-info">
+                        <?php if ($serverInfo): ?>
+                        <div class="server-info-text" style="white-space: pre-line; color: #e8c088; padding: 10px 20px; line-height: 1.8; text-align: center;">
+                            <?php echo nl2br(htmlspecialchars($serverInfo)); ?>
                         </div>
+                        <?php else: ?>
+                        <div style="color: #87ceeb; padding: 20px; text-align: center;">
+                            Chưa có thông tin server
+                        </div>
+                        <?php endif; ?>
                     </div>
                 </div>
             </div>
@@ -532,55 +470,7 @@ $rareWins = getRecentRareWins(20);
             </div>
         </div>
         
-        <div class="lucky-wheel-ticker container" id="luckyWheelTicker">
-        <div class="ticker-container">
-            <div class="ticker-label">
-                <i class="fas fa-trophy"></i> Vòng quay may mắn
-            </div>
-            <div class="ticker-content" id="tickerContent">
-                <?php if (!empty($rareWins)): ?>
-                    <div class="ticker-scroll">
-                        <?php 
-                        // Duplicate items for seamless loop
-                        $duplicatedWins = array_merge($rareWins, $rareWins);
-                        foreach ($duplicatedWins as $win): 
-                            // Format time ago using full current datetime for accurate seconds/minutes
-                            $wonDate = new DateTime($win['WonDate']);
-                            $now = new DateTime();
-                            $diff = $now->diff($wonDate);
-                            
-                            $timeAgo = '';
-                            if ($diff->days > 0) {
-                                if ($diff->days < 7) {
-                                    $timeAgo = $diff->days . ' ngày trước';
-                                } else {
-                                    $timeAgo = $wonDate->format('d/m') . ($wonDate->format('Y') !== $now->format('Y') ? '/' . $wonDate->format('Y') : '');
-                                }
-                            } elseif ($diff->h > 0) {
-                                $timeAgo = $diff->h . ' giờ trước';
-                            } elseif ($diff->i > 0) {
-                                $timeAgo = $diff->i . ' phút trước';
-                            } else {
-                                $timeAgo = 'vừa xong';
-                            }
-                        ?>
-                            <div class="ticker-item">
-                                <span class="username"><?php echo htmlspecialchars($win['Username']); ?></span>
-                                <span class="separator">đã trúng</span>
-                                <span class="item-name"><?php echo htmlspecialchars($win['ItemName']); ?></span>
-                                <span class="time-ago">(<?php echo $timeAgo; ?>)</span>
-                            </div>
-                        <?php endforeach; ?>
-                    </div>
-                <?php else: ?>
-                    <div class="ticker-item">Chưa có người chơi nào trúng vật phẩm hiếm</div>
-                <?php endif; ?>
-            </div>
-        </div>
     </div>
-    </div>
-
-    <!-- Lucky Wheel Ticker -->
 
     <div class="new-home" id="news">
         <div class="title-frame t-center t-upper d-flex a-center j-center">
@@ -742,15 +632,17 @@ $rareWins = getRecentRareWins(20);
         }
 
         .server-news-section-new .tab-new-nh {
-            background: rgba(0, 0, 0, 0.5);
+            background: rgba(0, 0, 0, 0.72);
             border-radius: 8px 8px 0 0;
+            justify-content: center;
         }
 
         .server-news-section-new .item-tab-new-nh {
-            color: #FFE082;
-            background: rgba(0, 0, 0, 0.3);
+            color: #FFE9B0;
+            background: rgba(0, 0, 0, 0.55);
             border-bottom: 2px solid transparent;
             transition: all 0.3s ease;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
         }
 
         .server-news-section-new .item-tab-new-nh:hover {
@@ -766,31 +658,34 @@ $rareWins = getRecentRareWins(20);
         }
 
         .server-news-section-new .list-new-detail-nh {
-            background: rgba(0, 0, 0, 0.5);
+            background: rgba(0, 0, 0, 0.78);
             border-radius: 0 0 8px 8px;
         }
 
         .server-news-section-new .item-news {
-            color: #F5E6CC;
-            border-bottom: 1px solid rgba(255, 213, 79, 0.15);
+            color: #FFF3DC;
+            border-bottom: 1px solid rgba(255, 213, 79, 0.18);
             transition: all 0.3s ease;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75);
         }
 
         .server-news-section-new .item-news:hover {
-            background: rgba(255, 183, 0, 0.1);
+            background: rgba(255, 183, 0, 0.12);
             color: #FFFFFF;
         }
 
         .server-news-section-new .cat {
-            color: #FFB74D;
+            color: #FFC777;
         }
 
         .server-news-section-new .title-news {
-            color: #F5E6CC;
+            color: #FFF6E5;
+            font-weight: 600;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
         }
 
         .server-news-section-new .date-news {
-            color: rgba(232, 192, 136, 0.7);
+            color: rgba(255, 224, 170, 0.95);
         }
 
         .event-schedule-grid-new {
@@ -1059,9 +954,10 @@ $rareWins = getRecentRareWins(20);
 
         .server-news-section-new .new-tabhome-inforight {
             display: grid;
-            grid-template-columns:50% 50%;
+            grid-template-columns: 1fr;
             gap: 30px;
             align-items: start;
+            justify-items: center;
         }
 
         .final-section-new {
@@ -1079,7 +975,7 @@ $rareWins = getRecentRareWins(20);
 
         .final-section-grid-new {
             display: grid;
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: 1fr;
             gap: 30px;
             align-items: start;
         }
@@ -1174,7 +1070,7 @@ $rareWins = getRecentRareWins(20);
         .bg-main-job-mini {
             position: relative;
             width: 100%;
-            height: 400px;
+            height: 480px;
             overflow: hidden;
         }
 
@@ -1193,44 +1089,56 @@ $rareWins = getRecentRareWins(20);
             width: 90%;
             height: 80%;
             display: flex;
-            justify-content: space-around;
-            align-items: center;
-            gap: 10px;
+            justify-content: center;
+            align-items: flex-end;
+            gap: 70px;
         }
 
         .it-job-cma-mini {
-            flex: 1;
-            max-width: 120px;
+            flex: 0 0 auto;
+            max-width: none;
             position: relative;
             transition: transform 0.3s;
+            text-decoration: none;
+            display: block;
         }
 
         .it-job-cma-mini:hover {
-            transform: scale(1.05);
+            transform: scale(1.08);
         }
 
         .img-cmald-mini {
-            width: 100%;
-            height: auto;
+            width: auto;
+            height: 300px;
             object-fit: contain;
+            display: block;
         }
 
         .name-job-cma-mini {
             position: absolute;
-            bottom: -20px;
+            bottom: -34px;
             left: 50%;
             transform: translateX(-50%);
-            font-size: 0.7rem; 
+            font-size: 1.3rem;
+            font-weight: 700;
             color: #FFD54F;
             text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.9), 0 0 10px rgba(0, 0, 0, 0.7);
             white-space: nowrap;
             letter-spacing: 1px;
+        }
+
+        .it-job-cma-mini:hover .name-job-cma-mini {
+            color: #FFFFFF;
+            text-shadow: 0 0 12px rgba(255, 215, 0, 0.8);
         }
         .footer-session { 
             margin-top: 26px ;
         }
         .right-news{
             width: 100% !important;
+            max-width: 820px;
+            margin-left: auto;
+            margin-right: auto;
         }
 
         @media (max-width: 968px) {
@@ -1243,8 +1151,17 @@ $rareWins = getRecentRareWins(20);
                 height: 300px;
             }
 
-            .it-job-cma-mini {
-                max-width: 100px;
+            .main-job-chienma-mini {
+                gap: 24px;
+            }
+
+            .img-cmald-mini {
+                height: 170px;
+            }
+
+            .name-job-cma-mini {
+                font-size: 1rem;
+                bottom: -26px;
             }
         }
 
@@ -1271,43 +1188,6 @@ $rareWins = getRecentRareWins(20);
             <section class="server-news-section-new">
                 <div class="container">
                     <div class="new-tabhome-inforight d-flex j-center p-relative">
-                        <div class="f-cambria server-and-news  p-relative">
-                            <div class="svinfo-right server-and-news t-center">
-                                <div class="title-svinfo-right p-relative f-utm_nyala d-flex a-center j-center">
-                                    <div class="dot-svinfo"></div>
-                                    <div class="t-upper">Thông Tin Máy Chủ</div>
-                                    <div class="dot-svinfo"></div>
-                                </div>
-                                <div class="list-svinfo server-and-news">
-                                    <?php if ($serverInfo): ?>
-                                    <div class="server-info-text t-center" style="white-space: pre-line; color: #e8c088; padding: 0px 20px; line-height: 1.8;">
-                                        <?php echo nl2br(htmlspecialchars($serverInfo)); ?>
-                                    </div>
-                                    <?php else: ?>
-                                    <div style="color: #87ceeb; padding: 20px; text-align: center;">
-                                        Chưa có thông tin server
-                                    </div>
-                                    <?php endif; ?>
-                                </div>
-                            </div>
-                            
-                            <!-- <div class="join-socialright t-center">
-                                <div class="title-jsocialright">- Tham Gia Cùng Chúng Tôi -</div>
-                                <div class="list-social-right d-flex a-center j-center">
-                                    <?php if (isset($socialLinks['facebook'])): ?>
-                                    <a href="<?php echo htmlspecialchars($socialLinks['facebook']['url']); ?>" target="_blank" class="link-socialright d-flex a-center j-center">
-                                        <img src="assets/images/icons/fb2.png" alt="">
-                                    </a>
-                                    <?php endif; ?>
-                                    <?php if (isset($socialLinks['discord'])): ?>
-                                    <a href="<?php echo htmlspecialchars($socialLinks['discord']['url']); ?>" target="_blank" class="link-socialright d-flex a-center j-center">
-                                        <img src="assets/images/icons/discord2.png" alt="">
-                                    </a>
-                                    <?php endif; ?>
-                                </div>
-                            </div> -->
-                        </div>
-
                         <div class="new-tab-home p-relative right-news">
                             <div class="tab-new-nh f-utm_nyala t-upper d-flex a-center">
                                 <div class="item-tab-new-nh c-pointer active" data-new="1">Tất Cả</div>
@@ -1378,64 +1258,25 @@ $rareWins = getRecentRareWins(20);
                 <section class="final-section-new">
                     <div class="container">
                 <div class="final-section-grid-new" id="social-links">
-                    <div class="fanpage-box-new">
-                        <div class="fanpage-header-new">
-                            <div class="fanpage-title-new t-upper f-utm_nyala t-center">
-                                Fanpage Box
-                            </div>
-                        </div>
-                        <div class="fanpage-content-new">
-                            <div class="fanpage-links-new">
-                                <?php if (isset($socialLinks['facebook'])): ?>
-                                <a href="<?php echo htmlspecialchars($socialLinks['facebook']['url']); ?>" target="_blank" class="fanpage-link-item-new d-flex a-center j-center">
-                                    <img src="assets/images/icons/fb2.png" alt="Facebook">
-                                    <span><?php echo htmlspecialchars($socialLinks['facebook']['name'] ?: 'Facebook Page'); ?></span>
-                                </a>
-                                <?php endif; ?>
-                                <?php if (isset($socialLinks['facebook_group'])): ?>
-                                <a href="<?php echo htmlspecialchars($socialLinks['facebook_group']['url']); ?>" target="_blank" class="fanpage-link-item-new d-flex a-center j-center">
-                                    <img src="assets/images/icons/fb2.png" alt="Facebook Group">
-                                    <span><?php echo htmlspecialchars($socialLinks['facebook_group']['name'] ?: 'Facebook Group'); ?></span>
-                                </a>
-                                <?php endif; ?>
-                                <?php if (isset($socialLinks['discord'])): ?>
-                                <a href="<?php echo htmlspecialchars($socialLinks['discord']['url']); ?>" target="_blank" class="fanpage-link-item-new d-flex a-center j-center">
-                                    <img src="assets/images/icons/discord2.png" alt="Discord">
-                                    <span><?php echo htmlspecialchars($socialLinks['discord']['name'] ?: 'Discord'); ?></span>
-                                </a>
-                                <?php endif; ?>
-                            </div>
-                        </div>
-                    </div>
-
                     <div class="job-system-mini-new">
                         <div class="jobsystem-mini-wrapper">
                             <div class="bg-main-job-mini p-relative t-center">
                                 <img src="assets/images/job/img-behind.png" class="img-job-behind-mini">
                                 <div class="main-job-chienma-mini f-assassin t-upper t-center d-flex a-center j-center p-absolute">
-                                    <div class="it-job-cma-mini it-job-cma1-mini c-pointer p-relative" data-speed="5"
-                                        data-src="assets/images/job/img-pop1.jpg" data-name="Thợ Săn"
-                                        data-des1="Người bảo vệ thương nhân, giữ họ an toàn khỏi kẻ trộm."
-                                        data-des2="Thợ săn kiếm điểm bằng cách tiêu diệt kẻ trộm và giúp đỡ thương nhân trong hành trình buôn bán. Thường bắt đầu nghề từ cấp 60 vì cần đủ mạnh để chiến đấu với kẻ trộm.">
+                                    <a href="https://www.24h.com.vn/" target="_blank" class="it-job-cma-mini it-job-cma1-mini c-pointer p-relative">
                                         <img src="assets/images/job/img-hunter.png" class="img-cmald-mini">
-                                        <div class="name-job-cma-mini d-flex a-center j-center p-absolute">HUNTER</div>
-                                    </div>
-                                    
-                                    <div class="it-job-cma-mini it-job-cma2-mini c-pointer p-relative" data-speed="12"
-                                        data-src="assets/images/job/img-trader.png" data-name="Thương Nhân"
-                                        data-des1="Kiếm lợi nhuận từ việc buôn bán hàng hóa trên Song Long Tranh Bá."
-                                        data-des2="Mục tiêu chính là tham gia buôn bán và thuê thợ săn để bảo vệ hàng hóa. Nếu thành công, cả thương nhân và thợ săn đều nhận phần thưởng lớn. Nếu bị kẻ trộm tấn công, có thể mất tất cả nhưng vẫn có cơ hội đoạt lại.">
+                                        <div class="name-job-cma-mini d-flex a-center j-center p-absolute">FANPAGE</div>
+                                    </a>
+
+                                    <a href="https://www.24h.com.vn/" target="_blank" class="it-job-cma-mini it-job-cma2-mini c-pointer p-relative">
                                         <img src="assets/images/job/img-trader.png" class="img-cmald-mini">
-                                        <div class="name-job-cma-mini d-flex a-center j-center p-absolute">TRADER</div>
-                                    </div>
-                                    
-                                    <div class="it-job-cma-mini it-job-cma3-mini c-pointer p-relative" data-speed="8"
-                                        data-src="assets/images/job/img-thief.png" data-name="Kẻ Trộm"
-                                        data-des1="Sử dụng vũ lực để đánh bại thợ săn và cướp hàng hóa từ thương nhân."
-                                        data-des2="Cướp đoàn buôn của thương nhân và lấy hàng hóa độc đáo. Phải cảnh giác với đòn phản công của thợ săn. Kẻ trộm có thể bán vật phẩm đặc biệt ở bất kỳ thành phố nào.">
+                                        <div class="name-job-cma-mini d-flex a-center j-center p-absolute">NHÓM FB</div>
+                                    </a>
+
+                                    <a href="https://www.24h.com.vn/" target="_blank" class="it-job-cma-mini it-job-cma3-mini c-pointer p-relative">
                                         <img src="assets/images/job/img-thief.png" class="img-cmald-mini">
-                                        <div class="name-job-cma-mini d-flex a-center j-center p-absolute">THIEF</div>
-                                    </div>
+                                        <div class="name-job-cma-mini d-flex a-center j-center p-absolute">ZALO</div>
+                                    </a>
                                 </div>
                             </div>
                         </div>
@@ -1446,75 +1287,31 @@ $rareWins = getRecentRareWins(20);
             </div>
         </div>
 
-        <div class="guide-new-home d-flex a-center j-center m-auto p-relative">
-            <a href="#gameplay" class="item-guide-nh d-flex a-center">
-                <div class="img-left p-relative">
-                    <img src="assets/images/guide/g1.png" class="img-left-nm">
-                    <img src="assets/images/guide/g1-hover.png" class="img-left-hv p-absolute">
-                </div>
-                <div class="name-item f-cambria t-upper">
-                    <div>Thông Tin</div>
-                    <div>Cập Nhật</div>
-                </div>
-            </a>
-            <a href="#" class="item-guide-nh d-flex a-center">
-                <div class="img-left p-relative">
-                    <img src="assets/images/guide/g2.png" class="img-left-nm">
-                    <img src="assets/images/guide/g2-hover.png" class="img-left-hv p-absolute">
-                </div>
-                <div class="name-item f-cambria t-upper">
-                    <div>Hướng Dẫn</div>
-                    <div>MUA SILK</div>
-                </div>
-            </a>
-            <a href="#" class="item-guide-nh d-flex a-center">
-                <div class="img-left p-relative">
-                    <img src="assets/images/guide/g3.png" class="img-left-nm">
-                    <img src="assets/images/guide/g3-hover.png" class="img-left-hv p-absolute">
-                </div>
-                <div class="name-item f-cambria t-upper">
-                    <div>Hướng Dẫn</div>
-                    <div>Cơ Bản</div>
-                </div>
-            </a>
-            <a href="#job" class="item-guide-nh d-flex a-center">
-                <div class="img-left p-relative">
-                    <img src="assets/images/guide/g1.png" class="img-left-nm">
-                    <img src="assets/images/guide/g1-hover.png" class="img-left-hv p-absolute">
-                </div>
-                <div class="name-item f-cambria t-upper">
-                    <div>Hệ Thống</div>
-                    <div>JOB</div>
-                </div>
-            </a>
-        </div>
     </div>
 
     <div class="foot-frame footer-session d-flex a-center j-center">
-    Bản Quyền Thuộc về Song Long Tranh Bá 2
+    Trò chơi không mang mục đích kinh doanh, chúng tôi đam mê giải trí đơn thuần
     </div>
 
-    <div class="nav-right hidden-1199 open">
+    <div class="nav-right">
         <div class="t-center">
             <img src="assets/images/icon-game.png" class="img-icongame" alt="">
         </div>
         <div class="name-game-nr f-utm_nyala t-center t-upper">Song Long Tranh Bá2</div>
 
         <div class="link-sp-topup t-center t-upper">
-            <a href="login.php" class="hover-zoom t-upper t-center d-flex a-center j-center m-auto btn-orange">Đăng Nhập</a>
-            <a href="register.php" class="hover-zoom t-upper t-center d-flex a-center j-center m-auto btn-yellow">Đăng Ký</a>
             <a href="ranking.php" class="hover-zoom t-upper t-center d-flex a-center j-center m-auto btn-orange">Xếp Hạng</a>
-            <a href="download.php" class="hover-zoom t-upper t-center d-flex a-center j-center m-auto btn-dl-navright">Tải Game</a>
         </div>
 
-        <div class="list-social-right p-absolute">
+        <!-- <div class="list-social-right p-absolute">
             <a target="_blank" href="https://www.facebook.com/srosonglong/" class="t-upper t-center d-flex a-center j-center m-auto">
                 <img class="hover-zoom" src="assets/images/icons/fb.png" alt="">
             </a>
             <a target="_blank" href="https://discord.gg/vRzYDVcDvN" class="t-upper t-center d-flex a-center j-center m-auto">
                 <img class="hover-zoom" src="assets/images/icons/discord.png" alt="">
             </a>
-        </div>
+        </div> -->
+        
 
         <span class="i-control text-center f-utm_cafeta i-control-open">
             <span class="i-txt"></span>
@@ -1551,100 +1348,6 @@ $rareWins = getRecentRareWins(20);
     <script type="text/javascript" src="assets/js/app.js"></script>
 
     <script>
-        // Lucky Wheel Ticker - Auto-refresh (optional, data already loaded from server)
-        function refreshLuckyWheelTicker() {
-            $.ajax({
-                url: '/api/lucky_wheel/get_recent_rare_wins.php?limit=20',
-                method: 'GET',
-                dataType: 'json',
-                timeout: 10000,
-                success: function(response) {
-                    const tickerContent = $('#tickerContent');
-                    if (tickerContent.length === 0) return;
-                    
-                    tickerContent.empty();
-                    
-                    if (response.success && response.data && response.data.length > 0) {
-                        const scrollDiv = $('<div>').addClass('ticker-scroll');
-                        
-                        // Duplicate items for seamless loop
-                        const items = [...response.data, ...response.data];
-                        
-                        items.forEach(function(win) {
-                            const timeAgo = formatTimeAgo(win.won_date_iso || win.won_date);
-                            const item = $('<div>')
-                                .addClass('ticker-item')
-                                .html(
-                                    '<span class="username">' + escapeHtml(win.username) + '</span>' +
-                                    '<span class="separator">đã trúng</span>' +
-                                    '<span class="item-name">' + escapeHtml(win.item_name) + '</span>' +
-                                    '<span class="time-ago">(' + timeAgo + ')</span>'
-                                );
-                            scrollDiv.append(item);
-                        });
-                        
-                        tickerContent.append(scrollDiv);
-                    } else {
-                        tickerContent.html('<div class="ticker-item">Chưa có người chơi nào trúng vật phẩm hiếm</div>');
-                    }
-                },
-                error: function() {
-                    // Silently fail on refresh, keep existing content
-                }
-            });
-        }
-        
-        // Format time ago (X phút/giờ/ngày trước) - for auto-refresh
-        function formatTimeAgo(dateString) {
-            if (!dateString) return '';
-            
-            const now = new Date();
-            // Prefer ISO-8601 from API. If server returns "YYYY-MM-DD HH:mm:ss.mmm",
-            // normalize to "YYYY-MM-DDTHH:mm:ss.mmm" to improve parsing reliability.
-            const normalized = typeof dateString === 'string' ? dateString.replace(' ', 'T') : dateString;
-            const date = new Date(normalized);
-            const diffMs = now - date;
-            const diffSecs = Math.floor(diffMs / 1000);
-            const diffMins = Math.floor(diffMs / 60000);
-            const diffHours = Math.floor(diffMs / 3600000);
-            const diffDays = Math.floor(diffMs / 86400000);
-            
-            if (diffMins < 1) {
-                return 'vừa xong';
-            } else if (diffMins < 60) {
-                return diffMins + ' phút trước';
-            } else if (diffHours < 24) {
-                return diffHours + ' giờ trước';
-            } else if (diffDays < 7) {
-                return diffDays + ' ngày trước';
-            } else {
-                // Format date if more than 7 days
-                const day = date.getDate();
-                const month = date.getMonth() + 1;
-                const year = date.getFullYear();
-                return day + '/' + month + (year !== now.getFullYear() ? '/' + year : '');
-            }
-        }
-        
-        // Escape HTML - for auto-refresh
-        function escapeHtml(text) {
-            if (!text) return '';
-            const map = {
-                '&': '&amp;',
-                '<': '&lt;',
-                '>': '&gt;',
-                '"': '&quot;',
-                "'": '&#039;'
-            };
-            return String(text).replace(/[&<>"']/g, m => map[m]);
-        }
-        
-        // Auto-refresh ticker every 60 seconds (optional)
-        $(document).ready(function() {
-            // Auto-refresh every 60 seconds
-            setInterval(refreshLuckyWheelTicker, 180000);
-        });
-        
         // Smooth scroll for anchor links
         $('a[href^="#"]').on('click', function(e) {
             var target = $(this.hash);
@@ -1764,79 +1467,7 @@ $rareWins = getRecentRareWins(20);
                 }
             });
             
-            // Load leaderboard automatically on page load
-            loadHomeLeaderboard();
-            
-            // Auto-refresh leaderboard every 60 seconds
-            setInterval(function() {
-                loadHomeLeaderboard();
-            }, 60000);
         });
-        
-        // Load home leaderboard automatically on page load
-        function loadHomeLeaderboard() {
-            $.ajax({
-                url: '/api/lucky_wheel/get_leaderboard.php',
-                method: 'GET',
-                dataType: 'json',
-                success: function(response) {
-                    if (response.success) {
-                        displayHomeLeaderboard(response.data);
-                    } else {
-                        $('#homeLeaderboardContent').html('<div style="text-align: center; color: #87ceeb; padding: 20px;">Không có dữ liệu</div>');
-                    }
-                },
-                error: function() {
-                    $('#homeLeaderboardContent').html('<div style="text-align: center; color: #87ceeb; padding: 20px;">Lỗi tải dữ liệu</div>');
-                }
-            });
-        }
-        
-        // Display home leaderboard
-        function displayHomeLeaderboard(data) {
-            const leaderboard = data.leaderboard || [];
-            const season = data.season;
-            
-            if (leaderboard.length === 0) {
-                $('#homeLeaderboardContent').html('<div style="text-align: center; color: #87ceeb; padding: 20px;">Chưa có dữ liệu</div>');
-                return;
-            }
-            
-            let html = '<div class="home-leaderboard-list">';
-            
-            leaderboard.forEach(function(player, index) {
-                const rankClass = 'rank-' + player.rank;
-                html += `
-                    <div class="home-leaderboard-item ${rankClass}">
-                        <span class="home-leaderboard-rank">${index + 1}</span>
-                        <span class="home-leaderboard-username">${escapeHtml(player.username)}</span>
-                        <span class="home-leaderboard-spins">${player.total_spins.toLocaleString()}</span>
-                    </div>
-                `;
-            });
-            
-            html += '</div>';
-            
-            if (season) {
-                html += `<div class="home-leaderboard-season">Mùa: ${escapeHtml(season.name)}</div>`;
-            }
-            
-            $('#homeLeaderboardContent').html(html);
-        }
-        
-        // Escape HTML helper (if not already defined)
-        if (typeof escapeHtml === 'undefined') {
-            function escapeHtml(text) {
-                const map = {
-                    '&': '&amp;',
-                    '<': '&lt;',
-                    '>': '&gt;',
-                    '"': '&quot;',
-                    "'": '&#039;'
-                };
-                return String(text).replace(/[&<>"']/g, function(m) { return map[m]; });
-            }
-        }
     </script>
 </body>
 </html>
