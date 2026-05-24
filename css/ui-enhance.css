@@ -1,0 +1,537 @@
+/* ============================================
+   UI ENHANCEMENT v2.0 - Cải thiện giao diện
+   - Tên trang to hơn, đẹp hơn
+   - Màu sắc chữ phù hợp với nền
+   - Cuộn mượt hơn
+   ============================================ */
+
+/* ==========================================
+   1. SMOOTH SCROLLING - Cuộn mượt
+   ========================================== */
+html {
+    scroll-behavior: smooth !important;
+}
+
+* {
+    scroll-behavior: smooth;
+}
+
+body {
+    -webkit-overflow-scrolling: touch;
+    overflow-y: auto;
+}
+
+.list-svinfo,
+.list-new-detail-nh,
+.home-leaderboard-list {
+    scroll-behavior: smooth !important;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* ==========================================
+   2. SECTION TITLES - Tên trang to hơn
+   ========================================== */
+
+/* Override font-override.css cho tiêu đề */
+.title-frame {
+    font-size: clamp(36px, 7vw, 60px) !important;
+}
+
+.title-frame .name-title {
+    font-size: clamp(32px, 6vw, 56px) !important;
+    /* Gradient vàng kim sáng — nổi bật trên cả nền tối và sáng */
+    background: linear-gradient(
+        180deg,
+        #FFF176 0%,
+        #FFD54F 20%,
+        #FFB300 45%,
+        #FF8F00 70%,
+        #E65100 100%
+    ) !important;
+    -webkit-background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+    background-clip: text !important;
+    filter: drop-shadow(1px 2px 3px rgba(0, 0, 0, 0.7)) drop-shadow(0 0 15px rgba(255, 183, 0, 0.35));
+    letter-spacing: 3px !important;
+    line-height: 1.3 !important;
+    font-weight: 900 !important;
+    -webkit-text-stroke: 0.5px rgba(100, 60, 10, 0.2);
+    paint-order: stroke fill;
+    transition: filter 0.4s ease;
+}
+
+/* Hiệu ứng glow cho tiêu đề khi hover */
+.title-frame:hover .name-title {
+    filter: drop-shadow(1px 2px 3px rgba(0, 0, 0, 0.7)) drop-shadow(0 0 25px rgba(255, 183, 0, 0.6));
+}
+
+/* ==========================================
+   3. NAVIGATION MENU - Menu điều hướng
+   ========================================== */
+.navbar .navbar-content ul#menu a {
+    font-size: clamp(15px, 3vw, 18px) !important;
+    color: #FFE082 !important;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+    transition: all 0.3s ease !important;
+    letter-spacing: 1px !important;
+}
+
+.navbar .navbar-content ul#menu a:hover {
+    color: #FFFFFF !important;
+    text-shadow: 0 0 12px rgba(255, 215, 0, 0.8), 0 0 25px rgba(255, 183, 0, 0.4);
+}
+
+/* Header background */
+.header {
+    background: linear-gradient(180deg, rgba(6, 4, 3, 0.98) 0%, rgba(6, 4, 3, 0.85) 100%) !important;
+    backdrop-filter: blur(10px);
+}
+
+/* ==========================================
+   4. SERVER INFO & NEWS SECTION
+   Override các inline styles trong index.php
+   ========================================== */
+
+/* Server info title - thay #d2e537 bằng vàng ấm */
+.server-news-section-new .title-svinfo-right,
+.server-news-section-new .title-svinfo-right .t-upper {
+    color: #FFD54F !important;
+    text-shadow: 0 1px 6px rgba(255, 183, 0, 0.4);
+    font-size: 15px !important;
+}
+
+/* Server info items */
+.server-news-section-new .item-svinfo {
+    color: #E8D5B5 !important;
+}
+
+.server-news-section-new .if-left-svinfo {
+    color: #C9B896 !important;
+}
+
+.server-news-section-new .if-right-svinfo {
+    color: #FFD54F !important;
+}
+
+/* Title "THAM GIA CỘNG ĐỒNG" */
+.server-news-section-new .title-jsocialright {
+    color: #FFD54F !important;
+}
+
+/* News tab navigation */
+.server-news-section-new .item-tab-new-nh {
+    color: #E8C088 !important;
+    font-size: 14px !important;
+    transition: all 0.3s ease !important;
+    border-bottom: 2px solid transparent !important;
+}
+
+.server-news-section-new .item-tab-new-nh:hover {
+    color: #FFE082 !important;
+    background: rgba(255, 183, 0, 0.1) !important;
+    border-bottom-color: rgba(255, 183, 0, 0.4) !important;
+}
+
+.server-news-section-new .item-tab-new-nh.active {
+    color: #FFD54F !important;
+    background: rgba(255, 183, 0, 0.15) !important;
+    border-bottom-color: #FFD54F !important;
+}
+
+/* News items */
+.server-news-section-new .item-news,
+.list-item-news .item-news {
+    color: #E8D5B5 !important;
+    transition: all 0.3s ease !important;
+}
+
+.server-news-section-new .item-news:hover,
+.list-item-news .item-news:hover {
+    color: #FFF8E1 !important;
+    background: rgba(232, 192, 136, 0.08) !important;
+}
+
+.server-news-section-new .cat,
+.list-item-news .item-news .cat {
+    color: #FFB74D !important;
+    font-size: 13px !important;
+}
+
+.server-news-section-new .title-news,
+.list-item-news .item-news .title-news {
+    color: #E8D5B5 !important;
+    font-size: 14px !important;
+}
+
+.server-news-section-new .date-news,
+.list-item-news .item-news .date-news {
+    color: rgba(232, 192, 136, 0.65) !important;
+}
+
+/* ==========================================
+   5. EVENT SCHEDULE - Sự kiện trong tuần
+   ========================================== */
+.label-time,
+.label-day {
+    color: #FFD54F !important;
+    font-size: 1.2rem !important;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+}
+
+.label-event-name {
+    color: #FFE082 !important;
+    font-size: 1.2rem !important;
+}
+
+.event-labels-box {
+    background: rgba(26, 26, 26, 0.9) !important;
+    backdrop-filter: blur(5px);
+}
+
+.divider-line {
+    background: linear-gradient(90deg, transparent, #FFD54F, transparent) !important;
+}
+
+.divider-emblem {
+    background: #FFD54F !important;
+    box-shadow: 0 0 8px rgba(255, 213, 79, 0.5);
+}
+
+/* Event timeline items */
+.time-hev {
+    color: #FFD54F !important;
+    font-size: 14px !important;
+}
+
+.day-hev {
+    color: #E8D5B5 !important;
+}
+
+.title-hev {
+    color: #E8D5B5 !important;
+    font-size: 12px !important;
+}
+
+/* ==========================================
+   6. LEADERBOARD - Bảng xếp hạng
+   ========================================== */
+.home-leaderboard-title {
+    color: #FFD54F !important;
+    font-size: 20px !important;
+    text-shadow: 0 2px 6px rgba(255, 183, 0, 0.4);
+}
+
+.home-leaderboard-username {
+    color: #87CEEB !important;
+    font-size: 14px !important;
+}
+
+.home-leaderboard-spins {
+    color: #FFD700 !important;
+    font-size: 15px !important;
+}
+
+.home-leaderboard-rank {
+    font-size: 15px !important;
+    color: #FFB74D !important;
+}
+
+.home-leaderboard-box {
+    box-shadow: 0 4px 20px rgba(232, 192, 136, 0.25) !important;
+    transition: box-shadow 0.4s ease !important;
+}
+
+.home-leaderboard-box:hover {
+    box-shadow: 0 6px 30px rgba(232, 192, 136, 0.4) !important;
+}
+
+/* ==========================================
+   7. TICKER - Vòng quay may mắn
+   ========================================== */
+.ticker-label {
+    font-size: 15px !important;
+    color: #FFD54F !important;
+    text-shadow: 0 1px 4px rgba(255, 183, 0, 0.4);
+}
+
+.ticker-item {
+    font-size: 14px !important;
+}
+
+.ticker-item .username {
+    color: #FFD700 !important;
+    font-size: 14px !important;
+}
+
+.ticker-item .item-name {
+    color: #FF6B6B !important;
+    font-size: 14px !important;
+}
+
+.ticker-item .separator {
+    color: #87CEEB !important;
+    font-size: 14px !important;
+}
+
+.lucky-wheel-ticker {
+    border-color: #FFB74D !important;
+    box-shadow: 0 2px 15px rgba(255, 183, 0, 0.2) !important;
+}
+
+/* ==========================================
+   8. FANPAGE & SOCIAL LINKS
+   Khắc phục vấn đề chữ tối trên nền sáng
+   ========================================== */
+
+/* Section title "Fanpage" */
+.new-home .title-frame .name-title {
+    font-size: clamp(32px, 6vw, 56px) !important;
+}
+
+/* "FANPAGE BOX" title */
+.fanpage-title-new {
+    color: #FFD54F !important;
+    font-size: 1.3rem !important;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7) !important;
+    letter-spacing: 2px !important;
+}
+
+/* Fanpage header background */
+.fanpage-header-new {
+    background: rgba(0, 0, 0, 0.4) !important;
+    border-radius: 8px 8px 0 0;
+}
+
+/* "FANPAGE BOX" container */
+.fanpage-box-new {
+    background: rgba(0, 0, 0, 0.3) !important;
+    border-radius: 8px;
+    backdrop-filter: blur(5px);
+}
+
+/* Social link items */
+.fanpage-link-item-new {
+    background: rgba(0, 0, 0, 0.5) !important;
+    border: 1px solid rgba(255, 213, 79, 0.3) !important;
+    transition: all 0.3s ease !important;
+}
+
+.fanpage-link-item-new:hover {
+    background: rgba(0, 0, 0, 0.7) !important;
+    border-color: rgba(255, 213, 79, 0.6) !important;
+    transform: translateY(-2px) !important;
+    box-shadow: 0 4px 15px rgba(255, 183, 0, 0.2) !important;
+}
+
+/* Link text "Facebook Page", "Discord" */
+.fanpage-link-item-new span {
+    color: #FFE082 !important;
+    font-size: 14px !important;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6) !important;
+}
+
+.fanpage-link-item-new:hover span {
+    color: #FFFFFF !important;
+    text-shadow: 0 0 10px rgba(255, 215, 0, 0.5) !important;
+}
+
+/* Social icons filter để sáng hơn */
+.fanpage-link-item-new img {
+    filter: brightness(1.3) !important;
+}
+
+/* ==========================================
+   9. JOB SYSTEM - Hệ thống nghề
+   ========================================== */
+
+/* Job system mini container */
+.job-system-mini-new {
+    background: rgba(0, 0, 0, 0.2) !important;
+    border-radius: 8px;
+}
+
+.name-job-cma-mini {
+    color: #FFD54F !important;
+    font-size: 14px !important;
+    text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.9), 0 0 15px rgba(0, 0, 0, 0.7) !important;
+    letter-spacing: 2px !important;
+}
+
+/* Job name cma (big version) */
+.main-job-chienma .it-job-cma .name-job-cma {
+    color: #FFD54F !important;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+}
+
+/* ==========================================
+   10. FOOTER
+   ========================================== */
+.foot-frame {
+    color: #E8D5B5 !important;
+    font-size: clamp(13px, 3vw, 16px) !important;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+.footer-session {
+    color: #E8D5B5 !important;
+    font-size: 14px !important;
+}
+
+/* ==========================================
+   11. GUIDE ITEMS - Hướng dẫn
+   ========================================== */
+.guide-new-home .item-guide-nh .name-item {
+    color: #C9B896 !important;
+    font-size: clamp(15px, 3.5vw, 20px) !important;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+    transition: all 0.3s ease !important;
+}
+
+.guide-new-home .item-guide-nh:hover .name-item {
+    color: #FFE082 !important;
+    text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+}
+
+/* ==========================================
+   12. SIDEBAR RIGHT - Panel bên phải
+   ========================================== */
+.nav-right .name-game-nr {
+    color: #FFD54F !important;
+    font-size: 13px !important;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+    line-height: 1.3 !important;
+}
+
+.nav-right .link-sp-topup a {
+    font-size: 12px !important;
+    transition: all 0.3s ease !important;
+}
+
+/* ==========================================
+   13. QR CODE SECTION
+   ========================================== */
+.qr-title-text {
+    color: #FFD54F !important;
+    font-size: 12px !important;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+/* QR container background */
+.qr-container-new {
+    background: rgba(0, 0, 0, 0.4) !important;
+    border-color: rgba(255, 213, 79, 0.4) !important;
+}
+
+/* ==========================================
+   14. SCROLL ANIMATIONS
+   ========================================== */
+.new-home,
+.slide-new-info-new-home,
+.leaderboard-slider-container,
+.guide-new-home {
+    animation: fadeInSmooth 0.6s ease-out;
+}
+
+@keyframes fadeInSmooth {
+    from {
+        opacity: 0.7;
+        transform: translateY(15px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.home-leaderboard-box,
+.event-schedule-grid-new,
+.fanpage-box-new,
+.job-system-mini-new {
+    transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94) !important;
+}
+
+/* ==========================================
+   15. SCROLLBAR STYLING
+   ========================================== */
+::-webkit-scrollbar {
+    width: 8px !important;
+}
+
+::-webkit-scrollbar-track {
+    background: rgba(10, 10, 30, 0.3) !important;
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, #FFD54F, #FF8F00) !important;
+    border-radius: 10px !important;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, #FFE082, #FFB300) !important;
+}
+
+/* Firefox scrollbar */
+* {
+    scrollbar-width: thin;
+    scrollbar-color: #FFB300 rgba(10, 10, 30, 0.3);
+}
+
+/* ==========================================
+   16. GENERAL POLISH
+   ========================================== */
+a {
+    transition: color 0.3s ease, text-shadow 0.3s ease !important;
+}
+
+h1, h2, h3 {
+    text-shadow: 0 0 12px rgba(255, 215, 0, 0.35) !important;
+}
+
+/* Event schedule box border glow */
+.box-border-new {
+    box-shadow: 0 0 0 2px #FFD700, 0 4px 15px rgba(255, 215, 0, 0.15) !important;
+}
+
+/* ==========================================
+   17. THÔNG TIN MÁY CHỦ BAR
+   ========================================== */
+.svinfo-right .title-svinfo-right {
+    color: #FFD54F !important;
+    font-size: 14px !important;
+}
+
+/* ==========================================
+   18. RESPONSIVE
+   ========================================== */
+@media (max-width: 768px) {
+    .title-frame .name-title {
+        font-size: clamp(24px, 5vw, 36px) !important;
+        letter-spacing: 1px !important;
+    }
+
+    .home-leaderboard-title {
+        font-size: 16px !important;
+    }
+
+    .ticker-label {
+        font-size: 13px !important;
+    }
+
+    .navbar .navbar-content ul#menu a {
+        font-size: 14px !important;
+    }
+
+    .fanpage-link-item-new span {
+        font-size: 12px !important;
+    }
+
+    .event-schedule-grid-new {
+        grid-template-columns: 1fr !important;
+    }
+}
+
+@media (max-width: 480px) {
+    .title-frame .name-title {
+        font-size: clamp(20px, 5vw, 28px) !important;
+    }
+}
